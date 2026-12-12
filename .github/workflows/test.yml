@@ -1,0 +1,39 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The go.mod baseline, as used for the Linux release build.
+          - os: ubuntu-latest
+            go-version: "1.21"
+          # macOS needs Go >= 1.23 for -B gobuildid (LC_UUID), as in the
+          # macOS release build.
+          - os: macos-latest
+            go-version: "1.23"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Require 100% statement coverage
+        run: bash scripts/coverage.sh

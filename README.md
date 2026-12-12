@@ -75,6 +75,7 @@ that adds the UUID required by recent macOS versions.
 
 ```sh
 go test ./...
+./scripts/coverage.sh
 mkdir -p build
 case "$(uname -s)" in
   Darwin) go build -ldflags="-B gobuildid" -o build/rer . ;;
@@ -83,4 +84,5 @@ esac
 ./build/rer --help
 ```
 
-See [AGENTS.md](AGENTS.md) for the worktree and contribution workflow.
+`scripts/coverage.sh` fails unless every package keeps 100% statement
+coverage. See [AGENTS.md](AGENTS.md) for the worktree and contribution workflow.
