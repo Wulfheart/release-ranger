@@ -1,0 +1,14 @@
+name: release-ranger
+arch: amd64
+platform: linux
+version: "${RER_VERSION}"
+maintainer: Wulfheart <Wulfheart@users.noreply.github.com>
+description: CLI for managing semantic version tags in Git repositories
+homepage: https://github.com/Wulfheart/release-ranger
+depends:
+  - git
+contents:
+  - src: rer
+    dst: /usr/bin/rer
+    file_info:
+      mode: 0755

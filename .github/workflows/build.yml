@@ -15,9 +15,9 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
 
@@ -27,11 +27,11 @@ jobs:
       contents: write
     needs: create-release
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
 
       - name: Setup Go
         id: setup-go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v6
         with:
           go-version: 1.21
           cache: true
@@ -68,11 +68,11 @@ jobs:
       contents: write
     needs: create-release
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
 
       - name: Setup Go
         id: setup-go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v6
         with:
           # Go >= 1.23 is required: the internal linker only emits an LC_UUID
           # load command (and accepts -B gobuildid) from 1.23 onwards. On 1.21
@@ -112,3 +112,37 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: rer
           asset_name: rer-macos-${{ matrix.arch }}-${{ env.CURRENT_VERSION }}
+
+  package-release:
+    needs: [build-linux, build-macos]
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Download release binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$CURRENT_VERSION" --dir assets \
+            --pattern "rer-linux-$CURRENT_VERSION" \
+            --pattern "rer-macos-amd64-$CURRENT_VERSION" \
+            --pattern "rer-macos-arm64-$CURRENT_VERSION"
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Package macOS and Linux releases
+        run: bash .github/package-release.sh "$CURRENT_VERSION" assets
+
+      - name: Attach packages and checksums to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$CURRENT_VERSION" --clobber \
+            assets/*.pkg assets/*.deb assets/*.rpm assets/*.tar.gz assets/SHA256SUMS
