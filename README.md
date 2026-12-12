@@ -21,6 +21,23 @@ rer version
 
 Add the export to your shell profile to keep it across sessions.
 
+## Update
+
+`rer self-update` compares your version with the latest GitHub release.
+When a newer release exists, it lists the commits since your version and
+asks before it installs anything. Use `--dry-run` to only see the changes.
+
+```sh
+rer self-update
+```
+
+The download is checked against the release's `SHA256SUMS`. On macOS the
+command opens the universal `.pkg` in Installer, which installs `rer` to
+`/usr/local/bin`. On Linux it installs the `.deb` or `.rpm` with `sudo` when
+the package manager owns the running binary. Otherwise it replaces the
+binary in place, which needs write access to its directory. Set
+`GITHUB_TOKEN` or `GH_TOKEN` if you hit the GitHub API rate limit.
+
 ## Preview a release
 
 Run these commands inside your Git repository. Fetch tags first if your
