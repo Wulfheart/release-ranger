@@ -9,6 +9,9 @@
 - Always work in a separate Git worktree for each contribution. For example,
   run `git worktree add -b docs/usage ../rer-usage origin/main` from the
   primary checkout, then edit, test and commit in `../rer-usage`.
-- Run `go test ./...` before opening a pull request. Use `--dry-run` for
-  manual version previews. Use disposable local repositories for tests that
-  create or push tags.
+- Run `go test ./...` and `scripts/coverage.sh` before opening a pull
+  request. Every package must keep 100% statement coverage. The `test`
+  workflow checks both on each pull request. On macOS run the coverage
+  script with Go 1.23 or later. Use `--dry-run` for manual version
+  previews. Use disposable local repositories for tests that create or
+  push tags.
