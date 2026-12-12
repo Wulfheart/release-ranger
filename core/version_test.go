@@ -77,3 +77,13 @@ func TestIncrementPrerelease(t *testing.T) {
 		})
 	}
 }
+
+func TestMajorAndMinorResetLowerComponents(t *testing.T) {
+	current := mustVersion(t, "v1.2.3")
+	if got := current.IncrementMajor().String(); got != "v2.0.0" {
+		t.Errorf("major = %s, want v2.0.0", got)
+	}
+	if got := current.IncrementMinor().String(); got != "v1.3.0" {
+		t.Errorf("minor = %s, want v1.3.0", got)
+	}
+}
